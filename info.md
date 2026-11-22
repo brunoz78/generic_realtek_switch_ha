@@ -10,7 +10,8 @@ Realtek-Weboberfläche (z. B. HORACO, keepLink, Lianguo, Mokerlink) oder mit der
 - Ein Gerät pro Switch, mehrere Switches parallel
 - Ein Sensor pro Port mit Verbindung und Geschwindigkeit, optional Duplex, Flusskontrolle, Paket- und Fehlerzähler
 - Taste für den Neustart des Switches
-- Mit RTLPlayground zusätzlich die Chip-Temperatur
+- Eigene Dashboard-Karte mit allen Ports eines Switches, eingefärbt nach Geschwindigkeit, mit Warnung bei zu langsamen Ports
+- Mit RTLPlayground zusätzlich: Chip-Temperatur, letzter Neustart, gelernte Geräte pro Port, Ports ein- und ausschalten und Firmware-Updates direkt aus Home Assistant
 - Vollständig lokal, keine Cloud
 
 ### Einrichtung

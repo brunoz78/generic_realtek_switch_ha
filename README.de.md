@@ -1,6 +1,6 @@
 # Generic Realtek Switch — Home-Assistant-Integration
 
-[![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
+[![hacs_badge](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://github.com/hacs/integration)
 [![GitHub Release](https://img.shields.io/github/v/release/brunoz78/generic_realtek_switch_ha)](https://github.com/brunoz78/generic_realtek_switch_ha/releases)
 [![Validate](https://github.com/brunoz78/generic_realtek_switch_ha/actions/workflows/validate.yml/badge.svg)](https://github.com/brunoz78/generic_realtek_switch_ha/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -40,7 +40,7 @@ Andere Switches mit Realtek RTL8372/RTL8373 und derselben Weboberfläche (Anmeld
 | HORACO ZX-SWTGW218AS (HW V1.1) | 8 × 2.5GbE | 1 × 10G | ✅ Getestet |
 | HORACO ZX-SWTGW215AS (HW V1.1) | 5 × 2.5GbE | 1 × 10G | ✅ Getestet |
 
-Getestet mit RTLPlayground `v0.1.0-1856aeb`. Die Weboberfläche ist auf allen Geräten gleich; jeder Switch aus der [Geräteliste von RTLPlayground](https://github.com/logicog/RTLPlayground/blob/main/doc/supported_devices.md) sollte deshalb funktionieren.
+Getestet mit RTLPlayground `v0.1.0-20261120-6c634ac-p4` aus [brunoz78/RTLPlayground](https://github.com/brunoz78/RTLPlayground/releases), das die Images für diese vier Modelle jede Woche baut. Die Weboberfläche ist auf allen Geräten gleich; jeder Switch aus der [Geräteliste von RTLPlayground](https://github.com/logicog/RTLPlayground/blob/main/doc/supported_devices.md) sollte deshalb funktionieren.
 
 **Legende:** ✅ selbst getestet · ☑️ von anderen bestätigt oder sehr ähnlich
 
@@ -68,7 +68,7 @@ Getestet mit RTLPlayground `v0.1.0-1856aeb`. Die Weboberfläche ist auf allen Ge
 2. Herunterladen und Home Assistant neu starten
 3. **Einstellungen → Geräte & Dienste → Integration hinzufügen → Generic Realtek Switch**
 
-Findet die Suche nichts, das Repository zuerst von Hand hinzufügen: HACS → ⋮ → **Benutzerdefinierte Repositories**, URL `https://github.com/brunoz78/generic_realtek_switch_ha`, Typ **Integration**.
+Die Integration ist in der Standardliste von HACS, ein benutzerdefiniertes Repository ist nicht nötig.
 
 ### Manuell
 
@@ -136,7 +136,7 @@ Die Entitäts-IDs sind unabhängig von der Sprache immer englisch und folgen dem
 
 ## Dashboard-Karte „Port-Leiste“
 
-![Port-Leiste im hellen und dunklen Design](docs/port-card.png)
+![Port-Leiste im hellen und dunklen Design](docs/port-card.de.png)
 
 Die Integration bringt eine eigene Karte mit, die alle Ports eines Switches als Leiste zeigt: Farbe nach Geschwindigkeit (gelb 10/100M, grün 1G, türkis 2.5G/5G, blau 10G), `getrennt` grau, abgeschaltete Ports gestrichelt. Ein Klick auf einen Port öffnet seine Details; beim Darüberfahren erscheinen Portname, SFP-Modul und gelernte Geräte. Sie funktioniert mit beiden Firmwares; Portname, SFP-Modul und gelernte Geräte meldet nur RTLPlayground.
 
@@ -229,9 +229,9 @@ Zwischen den einzelnen Anfragen liegt eine Pause von 0,4 s, damit der Mikrocontr
 | Temperatur des Switch-Chips | — | ✅ |
 | Letzter Neustart (Zeitpunkt, aus der Betriebszeit) | — | ✅ ab Firmware mit Betriebszeit (`uptime` in `/information.json`) |
 | Port-Name und SFP-Modul | — | als Attribute `port_name` und `sfp_module` am Sensor „Port N“ |
-| Gelernte Geräte pro Port | — | ✅ ab Oktober 2026 (`macs` in `/status.json`) |
+| Gelernte Geräte pro Port | — | ✅ ab Oktober 2026 (`macs` in den Portdaten) |
 | Port ein-/ausschalten | — | ✅ Schalter „Port N aktiv“ |
-| Firmware | z. B. `V1.9.1` | z. B. `RTLPlayground v0.1.0-f0aea3d` |
+| Firmware | z. B. `V1.9.1` | z. B. `RTLPlayground v0.1.0-20261120-6c634ac-p4` (Version, Build-Datum, Commit) |
 
 Ein SFP-Steckplatz ohne Modul erscheint als `Getrennt`, nicht als `Deaktiviert`.
 
@@ -239,9 +239,9 @@ Ein SFP-Steckplatz ohne Modul erscheint als `Getrennt`, nicht als `Deaktiviert`.
 
 **Anmeldungen:** Die bisherige Firmware kennt nur eine angemeldete Sitzung. Meldet man sich im Browser an, verliert Home Assistant seine Sitzung. Die Integration erkennt das und **pausiert die Abfrage dann für 5 Minuten** (die Entitäten sind so lange „Nicht verfügbar“), damit die Weboberfläche benutzbar bleibt; danach meldet sie sich wieder an — und meldet damit den Browser ab. Kennt die Firmware mehrere Sitzungen zugleich, merkt die Integration das bei der Anmeldung: Browser und Home Assistant stören sich dann nicht, und nach einem Neustart des Switches meldet sie sich sofort wieder an, ohne Pause.
 
-**Firmware-Update:** Für Switches mit RTLPlayground gibt es die Entität **Firmware** (`update.switch_<ip>_firmware`). Sie vergleicht die installierte Version mit dem neuesten Release eines GitHub-Repositorys (Standard `brunoz78/RTLPlayground`, änderbar unter **Konfigurieren**) und zeigt wie andere Geräte in Home Assistant „Update verfügbar“ an, samt Release-Notizen – aber nur, wenn das Release ein Image für genau dieses Modell enthält. Das Standard-Repository baut nur die oben getesteten Modelle; für andere Switches bleibt die Entität ruhig, bis du unter **Konfigurieren** ein Repository mit passenden Images einträgst. **Installieren** lädt das Image für genau dieses Gerät herunter – erkannt am Gerätenamen, den die Firmware meldet und der in jedem Image steht –, prüft Grösse und Prüfsumme, lädt es wie die Weboberfläche auf den Switch und wartet, bis er wieder läuft (etwa 1–2 Minuten). Passt kein Image des Releases zum Gerät, wird nichts aufgespielt. Werden mehrere Switches gleichzeitig aktualisiert, arbeitet die Integration sie nacheinander ab, damit kein Upload abbricht, weil ein vorgeschalteter Switch gerade neu startet. Ein abgebrochener Upload ist ohnehin harmlos: Die Firmware übernimmt ein Image erst, wenn es vollständig ist und die Prüfsumme stimmt. Das Repository fragt die Integration höchstens einmal pro Stunde ab; ob ein neues Release ein passendes Image hat, prüft sie einmal pro Release und Modell (Download der Images, je 512 KiB).
+**Firmware-Update:** Für Switches mit RTLPlayground gibt es die Entität **Firmware** (`update.switch_<ip>_firmware`). Sie vergleicht die installierte Version mit dem neuesten Release eines GitHub-Repositorys (Standard `brunoz78/RTLPlayground`, änderbar unter **Konfigurieren**) und zeigt wie andere Geräte in Home Assistant „Update verfügbar“ an, samt Release-Notizen – aber nur, wenn das Release ein Image für genau dieses Modell enthält. Das Standard-Repository baut nur die oben getesteten Modelle; für andere Switches bleibt die Entität ruhig, bis du unter **Konfigurieren** ein Repository mit passenden Images einträgst. **Installieren** lädt das Image für genau dieses Gerät herunter – erkannt am Namen der Platine (PCB), den die Firmware meldet und der in jedem Image steht; bei Firmware, die ihn noch nicht meldet, am Gerätenamen –, prüft Grösse und Prüfsumme, lädt es wie die Weboberfläche auf den Switch und wartet, bis er wieder läuft (etwa 1–2 Minuten). Passt kein Image des Releases zum Gerät, wird nichts aufgespielt. Werden mehrere Switches gleichzeitig aktualisiert, arbeitet die Integration sie nacheinander ab, damit kein Upload abbricht, weil ein vorgeschalteter Switch gerade neu startet. Ein abgebrochener Upload ist ohnehin harmlos: Die Firmware übernimmt ein Image erst, wenn es vollständig ist und die Prüfsumme stimmt. Das Repository fragt die Integration höchstens einmal pro Stunde ab; ob ein neues Release ein passendes Image hat, prüft sie einmal pro Release und Modell (Download der Images, je 512 KiB).
 
-**Abfrage:** `POST /login` mit dem Passwort → Sitzungs-Cookie; danach `GET /information.json` (Modell, MAC, Firmware, Temperatur) und `GET /status.json` (Link, Geschwindigkeit, Paket- und Fehlerzähler pro Port). Die Neustart-Taste ruft `GET /reset` auf, ein Firmware-Update `POST /upload`, ein Port-Schalter `POST /cmd` mit `port <n> on` bzw. `off`.
+**Abfrage:** `POST /login` mit dem Passwort → Sitzungs-Cookie; danach `GET /information.json` (Modell, MAC, Firmware, Temperatur) und `GET /ports.json` sowie `GET /traffic.json` (Port-Einstellungen, Link und Geschwindigkeit, Paket- und Fehlerzähler pro Port). Firmware von vor November 2026 hat stattdessen ein einziges `GET /status.json`; das erkennt die Integration selbst. Die Neustart-Taste ruft `GET /reset` auf, ein Firmware-Update `POST /upload`, ein Port-Schalter `POST /cmd` mit `port <n> on` bzw. `off`.
 
 ---
 

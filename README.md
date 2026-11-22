@@ -1,6 +1,6 @@
 # Generic Realtek Switch — Home Assistant integration
 
-[![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
+[![hacs_badge](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://github.com/hacs/integration)
 [![GitHub Release](https://img.shields.io/github/v/release/brunoz78/generic_realtek_switch_ha)](https://github.com/brunoz78/generic_realtek_switch_ha/releases)
 [![Validate](https://github.com/brunoz78/generic_realtek_switch_ha/actions/workflows/validate.yml/badge.svg)](https://github.com/brunoz78/generic_realtek_switch_ha/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -40,7 +40,7 @@ Other switches with a Realtek RTL8372/RTL8373 and the same web interface (login 
 | HORACO ZX-SWTGW218AS (HW V1.1) | 8 × 2.5GbE | 1 × 10G | ✅ Tested |
 | HORACO ZX-SWTGW215AS (HW V1.1) | 5 × 2.5GbE | 1 × 10G | ✅ Tested |
 
-Tested with RTLPlayground `v0.1.0-1856aeb`. The web interface is the same on every device, so any switch from the [RTLPlayground device list](https://github.com/logicog/RTLPlayground/blob/main/doc/supported_devices.md) should work.
+Tested with RTLPlayground `v0.1.0-20261120-6c634ac-p4` from [brunoz78/RTLPlayground](https://github.com/brunoz78/RTLPlayground/releases), which builds the images for these four models every week. The web interface is the same on every device, so any switch from the [RTLPlayground device list](https://github.com/logicog/RTLPlayground/blob/main/doc/supported_devices.md) should work.
 
 **Legend:** ✅ tested by me · ☑️ confirmed by others or very similar
 
@@ -68,7 +68,7 @@ Tested with RTLPlayground `v0.1.0-1856aeb`. The web interface is the same on eve
 2. Download it and restart Home Assistant
 3. **Settings → Devices & services → Add integration → Generic Realtek Switch**
 
-If the search finds nothing, add the repository by hand first: HACS → ⋮ → **Custom repositories**, URL `https://github.com/brunoz78/generic_realtek_switch_ha`, type **Integration**.
+The integration is part of the HACS default list, no custom repository is needed.
 
 ### Manually
 
@@ -136,7 +136,7 @@ Entity IDs are always English, whatever the language, and follow the pattern `se
 
 ## Dashboard card "port strip"
 
-![Port strip in light and dark theme](docs/port-card.png)
+![Port strip in light and dark theme](docs/port-card.en.png)
 
 The integration comes with a card of its own that shows all ports of a switch as a strip: colour by speed (yellow 10/100M, green 1G, teal 2.5G/5G, blue 10G), disconnected ports grey, disabled ports dashed. A click on a port opens its details; hovering shows the port name, the SFP module and the learned devices. It works with both firmwares; port name, SFP module and learned devices are only reported by RTLPlayground.
 
@@ -229,9 +229,9 @@ There is a 0.4 s pause between requests so the microcontroller of the switch isn
 | Temperature of the switch chip | — | ✅ |
 | Last restart (point in time, from the uptime) | — | ✅ with firmware that reports the uptime (`uptime` in `/information.json`) |
 | Port name and SFP module | — | as attributes `port_name` and `sfp_module` of the "Port N" sensor |
-| Learned devices per port | — | ✅ from October 2026 (`macs` in `/status.json`) |
+| Learned devices per port | — | ✅ from October 2026 (`macs` in the port data) |
 | Turn ports on/off | — | ✅ switch "Port N enabled" |
-| Firmware | e.g. `V1.9.1` | e.g. `RTLPlayground v0.1.0-f0aea3d` |
+| Firmware | e.g. `V1.9.1` | e.g. `RTLPlayground v0.1.0-20261120-6c634ac-p4` (version, build date, commit) |
 
 An SFP slot without a module shows as `Disconnected`, not `Disabled`.
 
@@ -239,9 +239,9 @@ An SFP slot without a module shows as `Disconnected`, not `Disabled`.
 
 **Sessions:** older firmware knows only one logged-in session. Logging in with a browser takes the session away from Home Assistant. The integration notices that and **pauses polling for 5 minutes** (the entities are "Unavailable" meanwhile) so the web interface stays usable; then it logs in again — which logs the browser out. If the firmware keeps several sessions, the integration notices that at login: browser and Home Assistant don't get in each other's way, and after a restart of the switch it logs in again right away, without a pause.
 
-**Firmware update:** switches with RTLPlayground get the entity **Firmware** (`update.switch_<ip>_firmware`). It compares the installed version with the latest release of a GitHub repository (default `brunoz78/RTLPlayground`, changeable under **Configure**) and shows "Update available" like other devices in Home Assistant, with release notes — but only if the release holds an image for exactly this model. The default repository builds only the models tested above; for other switches the entity stays quiet until you enter a repository with fitting images under **Configure**. **Install** downloads the image for exactly this device — recognised by the device name the firmware reports, which every image contains —, checks size and checksum, uploads it like the web interface does and waits until the switch runs again (about 1–2 minutes). If no image of the release fits the device, nothing is installed. When several switches are updated at once, the integration handles them one after the other, so no upload breaks off because a switch in front of it is restarting. An interrupted upload is harmless anyway: the firmware only takes over an image once it is complete and its checksum is right. The integration asks the repository at most once an hour; whether a new release has a fitting image it checks once per release and model (downloading the images, 512 KiB each).
+**Firmware update:** switches with RTLPlayground get the entity **Firmware** (`update.switch_<ip>_firmware`). It compares the installed version with the latest release of a GitHub repository (default `brunoz78/RTLPlayground`, changeable under **Configure**) and shows "Update available" like other devices in Home Assistant, with release notes — but only if the release holds an image for exactly this model. The default repository builds only the models tested above; for other switches the entity stays quiet until you enter a repository with fitting images under **Configure**. **Install** downloads the image for exactly this device — recognised by the board (PCB) name the firmware reports and every image contains; firmware too old to report it is matched by its device name —, checks size and checksum, uploads it like the web interface does and waits until the switch runs again (about 1–2 minutes). If no image of the release fits the device, nothing is installed. When several switches are updated at once, the integration handles them one after the other, so no upload breaks off because a switch in front of it is restarting. An interrupted upload is harmless anyway: the firmware only takes over an image once it is complete and its checksum is right. The integration asks the repository at most once an hour; whether a new release has a fitting image it checks once per release and model (downloading the images, 512 KiB each).
 
-**Polling:** `POST /login` with the password → session cookie; then `GET /information.json` (model, MAC, firmware, temperature) and `GET /status.json` (link, speed, packet and error counters per port). The reboot button calls `GET /reset`, a firmware update `POST /upload`, a port switch `POST /cmd` with `port <n> on` or `off`.
+**Polling:** `POST /login` with the password → session cookie; then `GET /information.json` (model, MAC, firmware, temperature) and `GET /ports.json` plus `GET /traffic.json` (port settings, link and speed, packet and error counters per port). Firmware from before November 2026 has a single `GET /status.json` instead; the integration notices that by itself. The reboot button calls `GET /reset`, a firmware update `POST /upload`, a port switch `POST /cmd` with `port <n> on` or `off`.
 
 ---
 
