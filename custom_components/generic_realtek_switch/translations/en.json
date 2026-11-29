@@ -170,6 +170,9 @@
     "update_not_back": {
       "message": "The switch did not come back within 4 minutes after the update."
     },
+    "update_flash_too_small": {
+      "message": "The switch has less than 1 MB of flash and does not accept firmware over the network; flash it with a clamp."
+    },
     "update_wrong_version": {
       "message": "After the update the switch reports {found} instead of {expected}."
     }

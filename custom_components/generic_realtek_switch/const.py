@@ -40,6 +40,9 @@ RTL_CMD    = "/cmd"
 CONF_FIRMWARE_REPO = "firmware_repo"
 DEFAULT_FIRMWARE_REPO = "brunoz78/RTLPlayground"
 RELEASE_CHECK_INTERVAL = 3600  # seconds
+# The firmware refuses an upload over the network on a smaller flash: the new
+# image goes to the upper half, from 512 KiB on
+MIN_FLASH_FOR_UPDATE = 0x100000  # bytes
 
 def object_id(ip: str, suffix: str) -> str:
     """Language-independent object id, e.g. switch_10_0_1_4_port_1_duplex.

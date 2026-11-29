@@ -32,6 +32,7 @@ from .const import (
     DEFAULT_FIRMWARE_REPO,
     DOMAIN,
     FIRMWARE_RTLPLAYGROUND,
+    MIN_FLASH_FOR_UPDATE,
     RELEASE_CHECK_INTERVAL,
     object_id,
 )
@@ -85,7 +86,7 @@ class FirmwareUpdate(CoordinatorEntity[SwitchCoordinator], UpdateEntity):
     _attr_translation_key = "firmware_update"
     _attr_device_class = UpdateDeviceClass.FIRMWARE
     _attr_entity_category = EntityCategory.CONFIG
-    _attr_supported_features = (
+    _FEATURES = (
         UpdateEntityFeature.INSTALL
         | UpdateEntityFeature.PROGRESS
         | UpdateEntityFeature.RELEASE_NOTES
@@ -137,6 +138,33 @@ class FirmwareUpdate(CoordinatorEntity[SwitchCoordinator], UpdateEntity):
         model = data.model if data and data.model != "Unknown" else ""
         return (data.pcb if data and data.pcb else model), model
 
+    def _flash_too_small(self) -> bool:
+        """The firmware refuses uploads over the network on less than 1 MB of
+        flash; such a switch can only be flashed with a clamp."""
+        data = self.coordinator.data
+        size = data.flash_size if data else None
+        return size is not None and size < MIN_FLASH_FOR_UPDATE
+
+    @property
+    def supported_features(self) -> UpdateEntityFeature:
+        if self._flash_too_small():
+            return self._FEATURES & ~UpdateEntityFeature.INSTALL
+        return self._FEATURES
+
+    @property
+    def release_summary(self) -> str | None:
+        if not self._flash_too_small():
+            return None
+        if (self.hass.config.language or "").startswith("de"):
+            return (
+                "Dieser Switch hat weniger als 1 MB Flash: die Firmware nimmt Updates "
+                "über das Netzwerk nicht an. Aufspielen nur per Klemme."
+            )
+        return (
+            "This switch has less than 1 MB of flash: the firmware does not accept "
+            "updates over the network. Flash it with a clamp instead."
+        )
+
     @property
     def installed_version(self) -> str | None:
         data = self.coordinator.data
@@ -165,6 +193,8 @@ class FirmwareUpdate(CoordinatorEntity[SwitchCoordinator], UpdateEntity):
         release = await _releases(self.hass).latest(self._repo, force=True)
         if release is None:
             raise _error("update_no_release", repo=self._repo)
+        if self._flash_too_small():
+            raise _error("update_flash_too_small")
         board, model = self._board()
         if not board:
             raise _error("update_no_board")

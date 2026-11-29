@@ -170,6 +170,9 @@
     "update_not_back": {
       "message": "Der Switch war 4 Minuten nach dem Update nicht wieder erreichbar."
     },
+    "update_flash_too_small": {
+      "message": "Der Switch hat weniger als 1 MB Flash und nimmt Firmware nicht über das Netzwerk an; nur per Klemme aufspielen."
+    },
     "update_wrong_version": {
       "message": "Nach dem Update meldet der Switch {found} statt {expected}."
     }

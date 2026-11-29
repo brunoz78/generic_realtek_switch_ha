@@ -498,3 +498,11 @@ def test_pcb_name():
     assert client.parse({**INFO, "pcb_ver": "PCB_SWTG118AS_V2_0_16029"}, STATUS).pcb == "PCB_SWTG118AS_V2_0_16029"
     assert client.parse({**INFO, "pcb_ver": "unknown"}, STATUS).pcb == ""
     assert client.parse({k: v for k, v in INFO.items() if k != "pcb_ver"}, STATUS).pcb == ""
+
+def test_flash_size():
+    client = RtlPlaygroundClient(None, "192.0.2.21", "1234")
+    assert client.parse(INFO, STATUS).flash_size == 2 * 1024 * 1024
+    assert client.parse({**INFO, "flash_size": "512 KB"}, STATUS).flash_size == 512 * 1024
+    assert client.parse({**INFO, "flash_size": "16 MB"}, STATUS).flash_size == 16 * 1024 * 1024
+    assert client.parse({**INFO, "flash_size": "unknown"}, STATUS).flash_size is None
+    assert client.parse({k: v for k, v in INFO.items() if k != "flash_size"}, STATUS).flash_size is None

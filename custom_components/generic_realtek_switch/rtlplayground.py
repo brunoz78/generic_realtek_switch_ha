@@ -341,6 +341,7 @@ class RtlPlaygroundClient:
             hostname=info.get("hostname", ""),
             uptime_seconds=_hex(info.get("uptime")),
             pcb=_pcb(info.get("pcb_ver")),
+            flash_size=_flash_bytes(info.get("flash_size")),
         )
 
     # ------------------------------------------------------------------
@@ -482,6 +483,14 @@ def _pcb(raw: Any) -> str:
     """pcb_ver as reported; "unknown" when the firmware was built without one."""
     pcb = raw.strip() if isinstance(raw, str) else ""
     return "" if pcb.lower() == "unknown" else pcb
+
+
+def _flash_bytes(raw: Any) -> int | None:
+    """"512 KB" / "2 MB" → bytes; None for "unknown" or a missing value."""
+    m = re.fullmatch(r"\s*(\d+)\s*([KM])B\s*", raw, re.I) if isinstance(raw, str) else None
+    if not m:
+        return None
+    return int(m.group(1)) * (1024 if m.group(2).upper() == "K" else 1024 * 1024)
 
 
 def _merge_ports(ports: Any, traffic: Any) -> list[dict[str, Any]]:
