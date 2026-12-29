@@ -115,9 +115,10 @@ class FakeSwitch:
     """Like the real firmware: one session at a time, or up to `slots` with
     newer firmware, the least recently created one replaced first."""
 
-    def __init__(self, password="1234", slots=1, reshaped=False):
+    def __init__(self, password="1234", slots=1, reshaped=False, new_cli=False):
         self.password = password
         self.reshaped = reshaped
+        self.new_cli = new_cli
         self.slots = slots
         self.sessions = []
         self.logins = 0
@@ -162,6 +163,8 @@ class FakeSwitch:
         body = await request.text()
         if not body.startswith("port ") or body.split()[1] not in {"1", "2", "3", "4", "5", "6", "7", "8"}:
             return web.Response(status=400, text="Port/command missing: port <port> [show|on|off]\n")
+        if body.split()[2] not in ({"up", "down"} if self.new_cli else {"on", "off"}):
+            return web.Response(status=400, text="Invalid command\n")
         self.cmds.append(body)
         return web.Response(text="OK\n")
 
@@ -356,6 +359,36 @@ def test_port_off_and_on(monkeypatch):
     run(fake, go)
     assert fake.cmds == ["port 3 off", "port 3 on"]
     assert fake.logins == 2              # the polling session was used
+
+
+def test_port_off_and_on_with_the_reworked_cli(monkeypatch):
+    no_delay(monkeypatch)
+    fake = FakeSwitch(new_cli=True)
+
+    async def go(session, client, port):
+        await client.scrape()
+        await client.set_port_enabled("3", False)
+        await client.set_port_enabled("3", True)
+
+    run(fake, go)
+    assert fake.cmds == ["port 3 down", "port 3 up"]
+    assert fake.logins == 2
+
+
+def test_port_switch_follows_a_firmware_update(monkeypatch):
+    no_delay(monkeypatch)
+    fake = FakeSwitch()
+
+    async def go(session, client, port):
+        await client.scrape()
+        await client.set_port_enabled("3", False)
+        fake.new_cli = True
+        await client.set_port_enabled("3", True)
+        fake.new_cli = False
+        await client.set_port_enabled("3", False)
+
+    run(fake, go)
+    assert fake.cmds == ["port 3 off", "port 3 up", "port 3 off"]
 
 
 def test_port_switch_logs_in_again_after_takeover(monkeypatch):
